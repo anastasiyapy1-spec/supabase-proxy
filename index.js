@@ -1,7 +1,8 @@
 const http = require('http');
 const https = require('https');
 
-const TARGET = 'qezmfcyiuiecuaooimvb.supabase.co';
+const OLD_TARGET = 'qezmfcyiuiecuaooimvb.supabase.co';
+const NEW_TARGET = 'wposphokaurutkiwignl.supabase.co';
 const PORT = process.env.PORT || 3000;
 
 http.createServer((req, res) => {
@@ -13,11 +14,16 @@ http.createServer((req, res) => {
     return res.end();
   }
 
-  const headers = { ...req.headers, host: TARGET };
+  const fromTurnir =
+    String(req.headers['origin'] || '').includes('turnir.') ||
+    String(req.headers['referer'] || '').includes('turnir.');
+  const targetHost = fromTurnir ? NEW_TARGET : OLD_TARGET;
+
+  const headers = { ...req.headers, host: targetHost };
   delete headers['accept-encoding'];
 
   const proxy = https.request(
-    { hostname: TARGET, port: 443, path: req.url, method: req.method, headers },
+    { hostname: targetHost, port: 443, path: req.url, method: req.method, headers },
     (pRes) => {
       const resHeaders = { ...pRes.headers };
       delete resHeaders['access-control-allow-origin'];
